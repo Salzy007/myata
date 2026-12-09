@@ -344,8 +344,9 @@ section[id]{scroll-margin-top:84px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .copy-note{font-size:14px;color:var(--sage-ink);min-height:1.4em}
 #cart-done.placed #copy-order,#cart-done.placed #copy-order-note,#cart-done.placed #cart-edit{display:none}
-#cart-done:not(.placed) .done-track{display:none}
-.done-track{text-align:left;align-self:stretch}
+#cart-done:not(.placed) .done-track,#cart-done:not(.placed) .done-tg{display:none}
+.done-track{margin:0;font-size:14px;line-height:1.5;color:var(--soft)}
+#cart-done.placed #cart-finish{background:var(--surface);color:var(--ink);border:1px solid var(--line);animation:none}
 
 /* socials */
 .socials{display:flex;flex-direction:column;gap:16px;margin-top:28px}
@@ -2062,10 +2063,11 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
         <p id="done-text"></p>
         <pre class="order-text" id="order-text"></pre>
         <button class="btn btn-soft btn-sm" type="button" id="copy-order">Скопировать текст заказа</button>
-        <a class="m-tg done-track" href="https://t.me/myata_pion_bot" target="_blank" rel="noopener"><span class="tg-ring"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3.5L2.8 10.6c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.7 5.4c.2.7 1.1.9 1.6.4l2.6-2.5 4.6 3.4c.6.4 1.4.1 1.6-.6l3.1-14.6c.2-.9-.7-1.6-1.5-1.3z"/><path d="M7.4 13.9l10.1-6.6-7.6 8.3"/></svg></span><span><b>Следить за заказом в Telegram.</b> Заказ появится во вкладке «Заказы» нашего бота, если поделиться там этим же номером телефона.</span></a>
+        <p class="done-track">Бот покажет заказ во вкладке «Заказы». Если вы ещё не делились там номером, поделитесь этим же — заказ появится сразу.</p>
         <span class="copy-note" id="copy-order-note" aria-live="polite"></span>
       </div>
       <div class="cart-foot">
+        <a class="btn btn-tg-solid btn-submit done-tg" id="done-tg" href="https://t.me/myata_pion_bot?start=orders" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3.5L2.8 10.6c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.7 5.4c.2.7 1.1.9 1.6.4l2.6-2.5 4.6 3.4c.6.4 1.4.1 1.6-.6l3.1-14.6c.2-.9-.7-1.6-1.5-1.3z"/><path d="M7.4 13.9l10.1-6.6-7.6 8.3"/></svg>Следить в Telegram</a>
         <button class="btn btn-primary btn-submit" type="button" id="cart-finish">Готово, очистить корзину</button>
         <button class="btn btn-soft btn-sm" type="button" id="cart-edit">Вернуться к заказу</button>
       </div>
@@ -2559,7 +2561,7 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
   function showSendStatus(msg) { sendStatus.textContent = msg; sendStatus.hidden = false; }
   var FIELD_IDS = { name: 'co-name', phone: 'co-phone', address: 'co-address', date: 'co-date', consent: 'co-consent' };
   var FALLBACK = ' Или отправьте заказ кнопками WhatsApp или Telegram ниже: всё уже заполнено.';
-  function sendToShop() {
+  function sendToShop(via) {
     if (sending) return;
     var f = paneForm.elements;
     if (!orderKey) orderKey = newKey();
@@ -2581,7 +2583,7 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
     }).then(function (r) {
       return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }, function () { return { ok: false, status: r.status, d: {} }; });
     }).then(function (res) {
-      if (res.ok && res.d.order_id) { orderDone(res.d); return; }
+      if (res.ok && res.d.order_id) { orderDone(res.d, via); return; }
       var d = res.d || {};
       if (d.prices_changed && typeof d.total_kop === 'number') {
         confirmedTotal = d.total_kop;   // the next tap confirms the new total
@@ -2596,7 +2598,7 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
       clearTimeout(timer); sending = false; sendBtn.removeAttribute('aria-busy'); sendBtn.textContent = 'Оформить заказ';
     });
   }
-  function orderDone(d) {
+  function orderDone(d, via) {
     var num = d.number || d.order_id;   // номер для людей; после очистки в админке счёт снова с 1
     document.getElementById('order-text').textContent = orderText().replace('Здравствуйте! Хочу заказать:', 'Заказ №' + num + ':')
       .replace(/Итого за букеты: .*/, 'Итого за букеты: ' + d.total_text + ' (без доставки)');
@@ -2614,6 +2616,11 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
     document.getElementById('cart-finish').textContent = 'Готово';
     setStep(3);
     document.getElementById('done-title').focus();
+    if (via === 'tg') {
+      // chosen "Telegram": open the bot right away on the order (a blocked pop-up leaves the button on screen)
+      var t = document.createElement('a'); t.href = document.getElementById('done-tg').href; t.target = '_blank'; t.rel = 'noopener';
+      document.body.appendChild(t); t.click(); t.remove();
+    }
   }
   paneForm.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -2627,21 +2634,13 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
     check(!!f.date.value && f.date.value >= coDate.min, 'co-date', 'Выберите сегодняшнюю или более позднюю дату.');
     check(f.consent.checked, 'co-consent', 'Без согласия мы не сможем выполнить заказ.');
     if (!ok) { first.focus(); return; }
-    if (via === 'site') { sendToShop(); return; }
+    if (via === 'site' || via === 'tg') { sendToShop(via); return; }
     paneDone.classList.remove('placed');
     document.getElementById('cart-finish').textContent = 'Готово, очистить корзину';
     var text = orderText();
     document.getElementById('order-text').textContent = text;
     document.getElementById('copy-order-note').textContent = '';
-    if (via === 'tg') {
-      // the bot has no way to receive the site's form, so the order text is copied and the bot opens: one tap there sends the request
-      try { navigator.clipboard.writeText(text); } catch (err) { /* no clipboard: the text stays below */ }
-      var t = document.createElement('a');
-      t.href = TG_BOT; t.target = '_blank'; t.rel = 'noopener';
-      document.body.appendChild(t); t.click(); t.remove();
-      document.getElementById('done-title').textContent = 'Продолжите в Telegram';
-      document.getElementById('done-text').textContent = 'Мы открыли нашего бота. Нажмите «Магазин», добавьте те же букеты и отправьте заявку — имя и телефон Telegram подставит сам. Текст заказа ниже мы скопировали: его можно вставить в комментарий.';
-    } else if (via === 'wa') {
+    if (via === 'wa') {
       var a = document.createElement('a');
       a.href = 'https://wa.me/' + PHONE_DIGITS + '?text=' + encodeURIComponent(text);
       a.target = '_blank'; a.rel = 'noopener';
