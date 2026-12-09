@@ -344,6 +344,8 @@ section[id]{scroll-margin-top:84px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .copy-note{font-size:14px;color:var(--sage-ink);min-height:1.4em}
 #cart-done.placed #copy-order,#cart-done.placed #copy-order-note,#cart-done.placed #cart-edit{display:none}
+#cart-done:not(.placed) .done-track{display:none}
+.done-track{text-align:left;align-self:stretch}
 
 /* socials */
 .socials{display:flex;flex-direction:column;gap:16px;margin-top:28px}
@@ -1831,7 +1833,7 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
               <div class="duo">
                 <div class="box"><h4>При заказе по телефону или через корзину</h4>
                   <ul class="mp-list"><li>имя заказчика и получателя</li><li>телефон заказчика и получателя</li><li>адрес, дата и время доставки</li><li>текст открытки и способ оплаты</li></ul>
-                  <p>Кнопка «Оформить заказ» передаёт заказ на сервер мастерской, флорист видит его в Telegram. Если вы отправляете заказ сами в WhatsApp или Telegram, переписку обрабатывают эти сервисы по своим правилам.</p>
+                  <p>Кнопка «Оформить заказ» передаёт заказ на сервер мастерской, флорист видит его в Telegram. Если вы поделились этим же номером телефона с нашим Telegram-ботом, заказ появится у вас в боте во вкладке «Заказы». Если вы отправляете заказ сами в WhatsApp или Telegram, переписку обрабатывают эти сервисы по своим правилам.</p>
                 </div>
                 <div class="box"><h4>Через форму отзыва</h4>
                   <ul class="mp-list"><li>ваше имя</li><li>оценка и название букета</li><li>текст отзыва</li></ul>
@@ -2060,6 +2062,7 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
         <p id="done-text"></p>
         <pre class="order-text" id="order-text"></pre>
         <button class="btn btn-soft btn-sm" type="button" id="copy-order">Скопировать текст заказа</button>
+        <a class="m-tg done-track" href="https://t.me/myata_pion_bot" target="_blank" rel="noopener"><span class="tg-ring"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3.5L2.8 10.6c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.7 5.4c.2.7 1.1.9 1.6.4l2.6-2.5 4.6 3.4c.6.4 1.4.1 1.6-.6l3.1-14.6c.2-.9-.7-1.6-1.5-1.3z"/><path d="M7.4 13.9l10.1-6.6-7.6 8.3"/></svg></span><span><b>Следить за заказом в Telegram.</b> Заказ появится во вкладке «Заказы» нашего бота, если поделиться там этим же номером телефона.</span></a>
         <span class="copy-note" id="copy-order-note" aria-live="polite"></span>
       </div>
       <div class="cart-foot">
@@ -2594,12 +2597,14 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
     });
   }
   function orderDone(d) {
-    document.getElementById('order-text').textContent = orderText().replace('Здравствуйте! Хочу заказать:', 'Заказ №' + d.order_id + ':')
+    var num = d.number || d.order_id;   // номер для людей; после очистки в админке счёт снова с 1
+    document.getElementById('order-text').textContent = orderText().replace('Здравствуйте! Хочу заказать:', 'Заказ №' + num + ':')
       .replace(/Итого за букеты: .*/, 'Итого за букеты: ' + d.total_text + ' (без доставки)');
-    document.getElementById('done-title').textContent = 'Заказ №' + d.order_id + ' принят';
+    document.getElementById('done-title').textContent = 'Заказ №' + num + ' принят';
     document.getElementById('done-text').textContent = d.after_hours
       ? 'Сейчас мастерская закрыта. Флорист позвонит утром, после 9:00, чтобы подтвердить заказ и стоимость доставки.'
       : 'Флорист позвонит вам, чтобы подтвердить заказ и стоимость доставки.';
+    // the bot links site orders by phone: whoever shared this number there sees the order in the "Orders" tab
     // the order is placed: the cart empties right away, there is nothing to go back to
     var names = Object.keys(cart);
     cart = {}; saveCart(); updateCartUi();
