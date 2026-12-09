@@ -1196,14 +1196,14 @@ html.intro-m-on.intro-m-in .topbar{animation:imHdr .9s cubic-bezier(.2,.7,.2,1) 
   --bg:#FAF8F5; --surface:#FFFFFF; --ink:#151213; --muted:#4F4849; --soft:#7A7172;
   --line:#E3DCD7; --chip-line:#D6CDC8; --blush:#EFE5E0; --blush-2:#F2EDE9; --box-line:#BDB2AE;
   --accent:#7E2F44; --accent-text:#7E2F44; --accent-ink:#5E2233; --sage:#4C6A55; --star:#7E2F44;
-  --band:#EEF0EA; --how-bg:#F3ECE7; --tint:#F5EDEE; --bar:rgba(250,248,245,.92);
+  --band:#F3ECE7; --how-bg:#F3ECE7; --tint:#F5EDEE; --bar:rgba(250,248,245,.92);
   --r:3px;
 }
 :root[data-theme="dark"]{
   --bg:#121011; --surface:#1B1819; --ink:#F2ECE8; --muted:#CFC6C3; --soft:#A79D9F;
   --line:#2D2729; --chip-line:#3A3335; --blush:#2A2224; --blush-2:#211C1E; --box-line:#5A5052;
   --accent:#A84862; --accent-text:#E8A0B2; --accent-ink:#F2BCCA; --sage:#A8C8B0; --star:#E8A0B2;
-  --band:#181C19; --how-bg:#1D191A; --tint:#2A2224; --bar:rgba(18,16,17,.92);
+  --band:#1D191A; --how-bg:#1D191A; --tint:#2A2224; --bar:rgba(18,16,17,.92);
 }
 body{font-family:var(--body);letter-spacing:-.005em}
 
@@ -1282,6 +1282,105 @@ body{font-family:var(--body);letter-spacing:-.005em}
 .fab-cart,.toast,.skip{background:var(--fill);color:var(--on-fill)}
 .menu-btn[aria-expanded="true"]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
 .fab-cart .cart-count{background:var(--on-fill);color:var(--fill)}
+/* ===== 2026-12: no super-bold text. The serif face (Noto Serif Display) is loaded only up to 500, so anything heavier was faked by the browser and looked smeared: serif titles are regular, small serif labels medium; body text tops out at semibold ===== */
+h1,h2,.h2,.hero h1,.logo,.foot-logo,.im-word,.foot-mark,.doc h1,.doc h2,
+.card h3,.form-head h3,.form-done h3,.phone-big,.call-hours b,.socials-head h3,.cart-head h3,.modal-body h3,.quiz h3,.call-modal h3,.promise h3,.faq-q,.mf-write{font-weight:400}
+.ci-body b,.cart-empty b,.done-body h4,.qb-text b,.quiz-banner .qb-text b,.q-res-head b,.doc-cta b,.how-cap b{font-weight:500}
+b,strong,.steps-title,.cart-count,.fav-badge,.mf-who b,.mf-city,.mf-eta-t b,.hs-num,.tile h3,.box h4,.doc-list h3,.price,.card .price,.card-qty b,.fc-sum b{font-weight:600}
+.promise h3,.quiz-banner .qb-text b{font-family:var(--display)}
+
+/* ===== intro → site: the name «Мята и пион» flies from the splash into the header logo, the site opens through the arch, and the headline slides up from under a line ===== */
+.hero h1.h-up{animation:h1Mask 1.15s cubic-bezier(.2,.7,.2,1) .2s both}
+@keyframes h1Mask{from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(.45em)}to{opacity:1;clip-path:inset(-20% -5% -20% -5%);transform:none}}
+@media (prefers-reduced-motion:reduce){.hero h1.h-up{animation:none}}
+
+/* ===== intro → site, 2026-12: the splash empties, the site appears inside the arch, then the arch grows evenly from its own centre until it covers the screen (it stays an arch the whole way) ===== */
+.introm.go .im-svg{opacity:0;transform:scale(1.12);transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .3s ease}
+.introm.go .im-word{opacity:0;transform:translateY(14px);transition:opacity .3s ease,transform .5s ease}
+html.intro-m-in .introm .im-arch{opacity:0;transition:opacity .35s ease .6s}
+html.intro-m-on.intro-m-in #view-main{transition:none;animation:archOpen 1.7s both}
+/* a blush veil over the site: first a clean blush arch grows from the centre, then the site shows through it */
+html.intro-m-on.intro-m-in #view-main::after{content:"";position:absolute;inset:0;z-index:9999;pointer-events:none;background:var(--blush);animation:archVeil 1.7s both}
+@keyframes archVeil{0%,35%{opacity:1}80%,100%{opacity:0}}
+@keyframes archOpen{
+  0%{opacity:1;background-color:var(--blush);clip-path:inset(var(--st) var(--sr) calc(100% - var(--sb)) var(--sl) round var(--sR) var(--sR) 1px 1px / var(--sR) var(--sR) 1px 1px);animation-timing-function:cubic-bezier(.55,0,.15,1)}
+  100%{opacity:1;background-color:var(--bg);clip-path:inset(var(--et) var(--esr) calc(100% - var(--eb)) var(--esl) round var(--er) var(--er) 0px 0px / var(--er) var(--er) 0px 0px)}
+}
+html.intro-m-on.intro-m-in .topbar{animation:imHdr .8s cubic-bezier(.2,.7,.2,1) .75s both}
+html.intro-m-on.intro-m-in .h-up{animation-delay:.55s}
+html.intro-m-on.intro-m-in .hero h1.h-up{animation-delay:.6s}
+
+/* ===== alive under the finger and the cursor, 2026-12 =====
+   cards and the hero arch lean toward the cursor; on touch they press in and spring back;
+   buttons leave a soft wave where they were pressed; icons nod; the badge spins faster on hover */
+.card-media{perspective:900px}
+.card-photo{transform:rotateX(var(--lrx,0deg)) rotateY(var(--lry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .15s ease;will-change:transform}
+.card-photo.lv-on{transition:transform .12s linear,scale .15s ease}
+.card-photo .lv-glare{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;background:radial-gradient(circle at var(--lgx,50%) var(--lgy,50%),rgba(255,255,255,.28),rgba(255,255,255,0) 55%)}
+.card-photo.lv-on .lv-glare{opacity:1}
+.card-photo{position:relative}
+.hero-media{perspective:1200px}
+.hero-media .arch{transform:rotateX(var(--lrx,0deg)) rotateY(var(--lry,0deg));transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.hero-media.lv-on .arch{transition:transform .15s linear}
+.hero-media .arch img{transition:translate .7s cubic-bezier(.2,.8,.2,1)}
+.hero-media.lv-on .arch img{translate:var(--lpx,0px) var(--lpy,0px);transition:translate .15s linear}
+.lv-press{animation:lvPress .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes lvPress{0%{scale:.95}100%{scale:1}}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.lv-wave{position:absolute;z-index:-1;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:currentColor;opacity:.22;pointer-events:none;animation:lvWave .6s ease-out forwards}
+@keyframes lvWave{to{transform:scale(var(--ws,30));opacity:0}}
+.promise .icon,.s-ico{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.promise:hover .icon,.promise.lv-tap .icon{transform:rotate(-10deg) scale(1.12)}
+.social:hover .s-ico,.social:active .s-ico{transform:rotate(-8deg) scale(1.1)}
+@media (prefers-reduced-motion:reduce){.card-photo,.hero-media .arch{transform:none!important}.lv-wave,.lv-press{animation:none}}
+
+/* ===== richer hover, 2026-12: catalog cards lift on a wine-tinted shadow, a glass «Подробнее» rises over the photo, the name gets drawn underline, the cart button fills with wine from the left; the four promise cards fill with blush from the bottom ===== */
+@media (hover:hover) and (pointer:fine){
+  .card .card-photo{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s ease,scale .15s ease}
+  .card .card-photo.lv-on{transition:transform .12s linear,box-shadow .5s ease,scale .15s ease}
+  .card:hover .card-photo{box-shadow:0 28px 42px -26px rgba(126,47,68,.6)}
+  .card .card-media::after{content:"Подробнее";position:absolute;left:12px;right:12px;bottom:12px;z-index:2;padding:12px 14px;border-radius:var(--r);background:rgba(250,248,245,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);font:500 14px/1 var(--body);text-align:center;pointer-events:none;opacity:0;transform:translateY(14px);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+  :root[data-theme="dark"] .card .card-media::after{background:rgba(27,24,25,.8)}
+  .card:hover .card-media::after{opacity:1;transform:none}
+  .card .card-top h3{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s cubic-bezier(.2,.8,.2,1)}
+  .card:hover .card-top h3{background-size:100% 1px}
+  .card .price{display:inline-block;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+  .card:hover .price{transform:translateY(-2px) scale(1.06)}
+  .card .btn[data-add]{background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;background-size:0 100%;transition:background-size .45s cubic-bezier(.2,.8,.2,1),color .3s ease,border-color .3s ease}
+  .card:hover .btn[data-add]{background-size:100% 100%;color:var(--on-fill);border-color:var(--fill)}
+}
+.promise{position:relative;isolation:isolate}
+.promise::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--blush);transform:scaleY(0);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.promise h3{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.promise.lv-tap::before{transform:scaleY(1)}
+.promise.lv-tap h3{transform:translateX(4px)}
+@media (hover:hover){.promise:hover::before{transform:scaleY(1)}.promise:hover h3{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.promise::before,.card .card-media::after{transition:none}}
+
+/* ===== buttons and choices, 2026-12: every button reacts; the few that lead to an order (Выбрать букет, Подобрать букет, Оформить заказ, В корзину из окна букета, полоса корзины) carry a light sweep every few seconds and a soft breathing ring, and lean toward the cursor ===== */
+.btn{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .35s ease,background-size .45s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary:hover{background:var(--accent-ink);box-shadow:0 14px 24px -14px rgba(126,47,68,.75)}
+  .btn-outline,.btn-soft,.btn-tg{background-image:linear-gradient(var(--blush),var(--blush));background-repeat:no-repeat;background-size:0 100%}
+  .btn-outline:hover,.btn-soft:hover,.btn-tg:hover{background-size:100% 100%}
+  .card .btn[data-add]:hover{background-size:100% 100%}
+  .chip:hover{border-color:var(--fill);color:var(--accent-text);transform:translateY(-2px)}
+  .pay span:hover{border-color:var(--fill);transform:translateY(-1px)}
+  .q-opt:hover{border-color:var(--fill);box-shadow:0 14px 24px -16px rgba(126,47,68,.5)}
+}
+.chip[aria-pressed="true"]{animation:lvPick .45s cubic-bezier(.34,1.56,.64,1)}
+.pay input:checked + span{border-color:var(--fill);background:var(--fill);color:var(--on-fill);animation:lvPick .45s cubic-bezier(.34,1.56,.64,1)}
+.q-opt.on{border-color:var(--fill);box-shadow:inset 0 0 0 1px var(--fill);animation:lvPick .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes lvPick{0%{scale:.94}100%{scale:1}}
+/* the bait */
+.lv-bait{translate:var(--mx,0px) var(--my,0px);transition:translate .4s cubic-bezier(.2,.8,.2,1),transform .35s cubic-bezier(.34,1.56,.64,1),background-color .3s ease,box-shadow .35s ease}
+.btn.lv-bait::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;z-index:1;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.38),rgba(255,255,255,0));transform:skewX(-18deg);animation:lvSweep 4.8s ease-in-out 2.4s infinite}
+@keyframes lvSweep{0%{left:-60%}22%,100%{left:130%}}
+.btn-primary.lv-bait{animation:lvBreath 3.2s ease-in-out 2s infinite}
+@keyframes lvBreath{0%,100%{box-shadow:0 0 0 0 rgba(126,47,68,.32)}55%{box-shadow:0 0 0 9px rgba(126,47,68,0)}}
+.btn-primary.lv-bait:hover{animation:none}
+@media (prefers-reduced-motion:reduce){.lv-bait,.lv-bait::after{animation:none!important;translate:none}}
 </style>
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__revealReady)document.documentElement.classList.remove('js')},3000);</script>
 
@@ -1300,7 +1399,7 @@ body{font-family:var(--body);letter-spacing:-.005em}
 if(!el||!h.classList.contains('intro-m-on')){if(el)el.remove();return}
 var done=false;
 try{var imgs=document.querySelectorAll('main img');for(var i=0;i<imgs.length&&i<14;i++){if(imgs[i].decode)imgs[i].decode().catch(function(){})}}catch(e){}
-function fin(){if(done)return;done=true;var st=el.querySelector('.im-stage'),r=st?st.getBoundingClientRect():null;if(r){h.style.setProperty('--ax',r.left+'px');h.style.setProperty('--ay',r.top+'px');h.style.setProperty('--ar',(innerWidth-r.right)+'px');h.style.setProperty('--ab',r.bottom+'px');h.style.setProperty('--aw',r.width+'px')}el.classList.add('go');setTimeout(function(){h.classList.add('intro-m-in')},520);setTimeout(function(){h.classList.remove('intro-m-on');h.classList.remove('intro-m-in');el.remove()},2500)}
+function fin(){if(done)return;done=true;var st=el.querySelector('.im-stage'),r=st?st.getBoundingClientRect():null;if(!r||!r.width){var cw=Math.min(210,innerWidth*.54),ch=cw*1.3,vw=(document.getElementById('view-main')||h).offsetWidth||innerWidth;r={left:(vw-cw)/2,right:(vw+cw)/2,top:innerHeight*.42-ch/2,bottom:innerHeight*.42+ch/2,width:cw,height:ch}}if(r){h.style.setProperty('--ax',r.left+'px');h.style.setProperty('--ay',r.top+'px');h.style.setProperty('--ar',((document.getElementById('view-main')||h).offsetWidth-r.right)+'px');h.style.setProperty('--ab',r.bottom+'px');h.style.setProperty('--aw',r.width+'px');h.style.setProperty('--rr',(r.width/2)+'px')}var W=(document.getElementById('view-main')||h).offsetWidth||innerWidth,H=innerHeight;if(r){var cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,hw=r.width/2,hh=r.height/2,k=1;var cov=function(k){var R=k*hw,yt=cy-k*hh,yb=cy+k*hh,yc=yt+R;return [[0,0],[W,0],[0,H],[W,H]].every(function(p){if(p[0]<cx-R||p[0]>cx+R||p[1]<yt||p[1]>yb)return false;return p[1]>=yc||Math.hypot(p[0]-cx,p[1]-yc)<=R})};while(!cov(k)&&k<300)k+=.25;k*=1.04;var R=k*hw;h.style.setProperty('--et',(cy-k*hh)+'px');h.style.setProperty('--esl',(cx-R)+'px');h.style.setProperty('--esr',(W-cx-R)+'px');h.style.setProperty('--eb',(cy+k*hh)+'px');h.style.setProperty('--er',R+'px');var q=.03;h.style.setProperty('--ox',cx+'px');h.style.setProperty('--oy',cy+'px');h.style.setProperty('--st',(cy-q*hh)+'px');h.style.setProperty('--sl',(cx-q*hw)+'px');h.style.setProperty('--sr',(W-cx-q*hw)+'px');h.style.setProperty('--sb',(cy+q*hh)+'px');h.style.setProperty('--sR',(q*hw)+'px')}el.classList.add('go');setTimeout(function(){h.classList.add('intro-m-in')},280);setTimeout(function(){h.classList.remove('intro-m-on');h.classList.remove('intro-m-in');el.remove()},2150)}
 var go=new Promise(function(r){function play(){requestAnimationFrame(function(){h.classList.add('im-play');r()})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',play);else play()});
 var min=go.then(function(){return new Promise(function(r){setTimeout(r,3000)})});
 var fonts=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
@@ -1392,7 +1491,7 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
     </section>
     <section class="about" id="about">
       <div class="about-media rv">
-        <img decoding="async" src="__IMG_ranunculus__" alt="Пастельный букет с ранункулюсами и зеленью" loading="lazy">
+        <img decoding="async" src="__IMG_coffee__" alt="Букет из пудровых роз, бордовых хризантем и орхидей рядом с чашкой кофе" loading="lazy">
       </div>
       <div class="about-text rv">
         <p class="eyebrow">О магазине</p>
@@ -3267,4 +3366,24 @@ addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')fin(
   route(null, true);
   window.addEventListener('pageshow', function (e) { if (e.persisted && !docIds[location.hash.slice(1)]) window.scrollTo(0, 0); });
 })();
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var cur=null,K=['--lrx','--lry','--lpx','--lpy'];
+function off(c){c.classList.remove('lv-on');K.forEach(function(p){c.style.removeProperty(p)})}
+document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;var c=e.target.closest?e.target.closest('.card-photo,.hero-media'):null;if(c!==cur){if(cur)off(cur);cur=c}if(!c)return;
+var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,m=c.classList.contains('hero-media')?6:9,s=c.style;
+s.setProperty('--lry',(x*m).toFixed(2)+'deg');s.setProperty('--lrx',(-y*m).toFixed(2)+'deg');s.setProperty('--lgx',((x+.5)*100).toFixed(1)+'%');s.setProperty('--lgy',((y+.5)*100).toFixed(1)+'%');s.setProperty('--lpx',(-x*16).toFixed(1)+'px');s.setProperty('--lpy',(-y*16).toFixed(1)+'px');
+c.classList.add('lv-on');if(c.classList.contains('card-photo')&&!c.querySelector('.lv-glare')){var g=document.createElement('span');g.className='lv-glare';g.setAttribute('aria-hidden','true');c.appendChild(g)}},{passive:true});
+document.addEventListener('mouseout',function(e){if(!e.relatedTarget&&cur){off(cur);cur=null}});
+function bounce(el){el.classList.remove('lv-press');void el.offsetWidth;el.classList.add('lv-press')}
+document.addEventListener('animationend',function(e){if(e.animationName==='lvPress')e.target.classList.remove('lv-press')});
+document.addEventListener('pointerdown',function(e){var t=e.target.closest?e.target:null;if(!t)return;
+var b=t.closest('.btn');if(b){var r=b.getBoundingClientRect(),w=document.createElement('span');w.className='lv-wave';w.setAttribute('aria-hidden','true');w.style.left=(e.clientX-r.left)+'px';w.style.top=(e.clientY-r.top)+'px';w.style.setProperty('--ws',(Math.max(r.width,r.height)*2.4/12).toFixed(1));b.appendChild(w);setTimeout(function(){w.remove()},700)}
+if(e.pointerType==='mouse')return;
+var p=t.closest('.card-photo,.hero-media .arch');if(p)bounce(p);
+var q=t.closest('.promise');if(q){q.classList.add('lv-tap');setTimeout(function(){q.classList.remove('lv-tap')},650)}},{passive:true});
+})();
+(function(){document.querySelectorAll('.hero .btn-primary,.btn[data-quiz-open],#cart-next,#m-add').forEach(function(b){b.classList.add('lv-bait')});
+if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var on=null;document.addEventListener('pointermove',function(e){var b=e.target.closest?e.target.closest('.lv-bait'):null;if(on&&on!==b){on.style.removeProperty('--mx');on.style.removeProperty('--my');on=null}if(!b)return;on=b;var r=b.getBoundingClientRect();b.style.setProperty('--mx',((e.clientX-r.left-r.width/2)*.18).toFixed(1)+'px');b.style.setProperty('--my',((e.clientY-r.top-r.height/2)*.3).toFixed(1)+'px')},{passive:true});
+document.addEventListener('mouseout',function(e){if(!e.relatedTarget&&on){on.style.removeProperty('--mx');on.style.removeProperty('--my');on=null}})})();
 </script>
